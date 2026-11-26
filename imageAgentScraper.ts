@@ -32,7 +32,7 @@ export default class ImageAgentScraper {
         const page = await this.browser.newPage();
         //await page.setJavaScriptEnabled(false);
 
-        const url = `https://yandex.com/images/search?text=${encodeURI(query)}`;
+        const url = `https://xka.cz/search?q=${encodeURI(query)}&categories=images&language=auto`;
         //const url = `https://images.search.yahoo.com/search/images?p=${encodeURI(query)}`;
         //const url = `https://www.google.com/search?q=${encodeURI(query)}&tbm=isch`;
         await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -44,7 +44,7 @@ export default class ImageAgentScraper {
         page.close();
 
         // filter images
-        images = images.filter(image => image != "");
+        images = images.filter(image => image.startsWith("https://xka.cz/image?"));
 
         return images;
     }
