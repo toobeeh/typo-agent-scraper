@@ -2,18 +2,18 @@ version: "1.0"
 
 services:
   typo-agent:
-    image: "ghcr.io/toobeeh/typo-agent-scraper/typo-agent-scraper-image:latest"
+    build:
+        dockerfile: Dockerfile
     ports:
       - 3000:3000
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
-      - "traefik.http.routers.typo-agent.entrypoints=websecure"
-      - "traefik.http.routers.typo-agent.rule=Host(`agent.typo.rip`)"
-      - "traefik.http.services.typo-agent.loadbalancer.server.port=3000"
-    networks:
-      - proxy
 
-networks:
-  proxy:
-    external: true
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./config:/etc/searxng
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8080/
+    restart: unless-stopped

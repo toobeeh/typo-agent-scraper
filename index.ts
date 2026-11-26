@@ -1,6 +1,6 @@
-import ImageAgentScraper from "./imageAgentScraper";
 import express from "express";
 import cors from "cors";
+import {searxngProxy} from "./imageAgentProxy";
 
 const port = 3000;
 
@@ -11,12 +11,6 @@ const corsConfig = {
 
 const main = async () => {
 
-    console.log("Starting puppeteer image scraper instance");
-
-    // launch puppeteer chrome scraper
-    const scraper = new ImageAgentScraper();
-    await scraper.launch();
-
     console.log("Starting express server for API access");
 
     // init express app with cors and listen for requests on root
@@ -24,14 +18,12 @@ const main = async () => {
     app.use(cors(corsConfig));
     app.get("/:query", async (request, response) => {
 
-        // get query fromurl param and scrape images
+        // get query from url param and fetch images
         const query = request.params.query;
         try {
 
-            const scrapeURLS = await scraper.getImages(query);
-
-            // respond with scraped URLS
-            response.send(scrapeURLS);
+            const proxiedUrls = await searxngProxy(query);
+            response.send(proxiedUrls);
         }
         catch (e) {
             response.status(500).send(e);
